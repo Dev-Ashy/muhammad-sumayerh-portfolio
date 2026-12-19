@@ -1,0 +1,17 @@
+{
+  "name": "Muhammad Sumayerh — Photographer & Filmmaker",
+  "short_name": "Muhammad Sumayerh",
+  "description": "Editorial photography and cinematic moving images shaped by atmosphere, light, and the quiet moments in between.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111114",
+  "theme_color": "#111114",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "32x32",
+      "type": "image/svg+xml"
+    }
+  ]
+}
