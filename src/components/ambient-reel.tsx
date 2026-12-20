@@ -17,21 +17,46 @@ const AUTO_CYCLE_MS = 18000;
 export function AmbientReel({ videos }: AmbientReelProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [osReducedMotion, setOsReducedMotion] = useState(false);
+  const [motionOverride, setMotionOverride] = useState(false);
+  const [showreelPlaying, setShowreelPlaying] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
   const manualOverrideUntil = useRef<number>(0);
+
+  const reducedMotion = osReducedMotion && !motionOverride;
+  const shouldPausePlayback = reducedMotion || isPaused || showreelPlaying || tabHidden;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotionPref = () => {
-      setReducedMotion(mediaQuery.matches);
-      if (mediaQuery.matches) {
-        videoRefs.current.forEach((video) => video?.pause());
-      }
+      setOsReducedMotion(mediaQuery.matches);
     };
     syncMotionPref();
     mediaQuery.addEventListener("change", syncMotionPref);
-    return () => mediaQuery.removeEventListener("change", syncMotionPref);
+
+    const handleMotionOverride = (event: Event) => {
+      const custom = event as CustomEvent<{ enabled?: boolean }>;
+      setMotionOverride(Boolean(custom.detail?.enabled));
+    };
+    const handleShowreelPlaying = (event: Event) => {
+      const custom = event as CustomEvent<{ playing?: boolean }>;
+      setShowreelPlaying(Boolean(custom.detail?.playing));
+    };
+    const handleVisibility = () => {
+      setTabHidden(document.visibilityState === "hidden");
+    };
+
+    window.addEventListener("portfolio:motion-override", handleMotionOverride);
+    window.addEventListener("portfolio:showreel-playing", handleShowreelPlaying);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      mediaQuery.removeEventListener("change", syncMotionPref);
+      window.removeEventListener("portfolio:motion-override", handleMotionOverride);
+      window.removeEventListener("portfolio:showreel-playing", handleShowreelPlaying);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
   const advanceScene = useCallback(() => {
@@ -58,31 +83,25 @@ export function AmbientReel({ videos }: AmbientReelProps) {
   }, [videos]);
 
   useEffect(() => {
-    if (reducedMotion) return;
-
     videoRefs.current.forEach((video, index) => {
       if (!video) return;
-      if (index === activeIndex) {
-        if (isPaused) {
-          video.pause();
-        } else {
-          if (video.ended) video.currentTime = 0;
-          void video.play().catch(() => {
-            // Autoplay fallback handled by poster image.
-          });
-        }
+      if (index === activeIndex && !shouldPausePlayback) {
+        if (video.ended) video.currentTime = 0;
+        void video.play().catch(() => {
+          // Autoplay fallback handled by poster image.
+        });
       } else {
         video.pause();
       }
     });
-  }, [activeIndex, isPaused, reducedMotion]);
+  }, [activeIndex, shouldPausePlayback]);
 
   // Continuous background looping cycle even when user stays in one section.
   useEffect(() => {
-    if (reducedMotion || isPaused || videos.length <= 1) return;
+    if (shouldPausePlayback || videos.length <= 1) return;
     const timer = window.setInterval(advanceScene, AUTO_CYCLE_MS);
     return () => window.clearInterval(timer);
-  }, [advanceScene, isPaused, reducedMotion, videos.length, activeIndex]);
+  }, [advanceScene, shouldPausePlayback, videos.length, activeIndex]);
 
   const currentVideo = videos[activeIndex] ?? videos[0];
 

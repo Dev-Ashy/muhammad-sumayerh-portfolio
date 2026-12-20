@@ -1,8 +1,22 @@
 import Image from "next/image";
 import { media, siteProfile } from "@/data/media";
 import { SiteExperience } from "@/components/site-experience";
+import { AmbientReel } from "@/components/ambient-reel";
+import { WorkGallery } from "@/components/work-gallery";
+import { ShowreelPlayer } from "@/components/showreel-player";
 import { ContactCard } from "@/components/contact-card";
-import { ApertureIcon, DirectionArrowIcon, DownRightDirectionIcon, LightRayIcon, CinemaPlayIcon } from "@/components/cinema-icons";
+import { SplitBlurText } from "@/components/react-bits/split-blur-text";
+import { AnimatedContent } from "@/components/react-bits/animated-content";
+import {
+  ApertureIcon,
+  CinemaPlayIcon,
+  DirectionArrowIcon,
+  DownRightDirectionIcon,
+  DriftDownIcon,
+  FilmStripIcon,
+  LightRayIcon,
+  ViewfinderIcon,
+} from "@/components/cinema-icons";
 
 function Navigation() {
   return (
@@ -13,6 +27,8 @@ function Navigation() {
       </a>
       <nav className="glass-nav" aria-label="Main navigation">
         <a href="#top">Home</a>
+        <a href="#work">Selected work</a>
+        <a href="#showreel">Motion</a>
         <a href="#about">About</a>
         <a className="nav-contact magnetic-target" href="#contact">
           Get in touch <DirectionArrowIcon size={14} aria-hidden="true" />
@@ -29,6 +45,14 @@ function BottomNavigation() {
         <ApertureIcon size={17} aria-hidden="true" />
         <span>Home</span>
       </a>
+      <a href="#work">
+        <ViewfinderIcon size={17} aria-hidden="true" />
+        <span>Work</span>
+      </a>
+      <a href="#showreel">
+        <FilmStripIcon size={17} aria-hidden="true" />
+        <span>Motion</span>
+      </a>
       <a href="#about">
         <LightRayIcon size={17} aria-hidden="true" />
         <span>About</span>
@@ -42,37 +66,55 @@ function BottomNavigation() {
 }
 
 export default function Home() {
+  const quoteWords = siteProfile.quote.split(" ");
+
   return (
     <SiteExperience>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+
+      <AmbientReel videos={media.backgroundVideos} />
 
       <Navigation />
 
       <main id="main">
-        {/* Pinned Hero Beat */}
-        <section className="pinned pinned--hero reveal" id="top" aria-labelledby="hero-title">
-          <div className="hero-bg" aria-hidden="true" />
-          <div className="hero-copy reveal hero-delay-1">
-            <h1 id="hero-title">
-              {siteProfile.heroHeadlineLine1}
-              <br />
-              {siteProfile.heroHeadlineLine2} <em>{siteProfile.heroHeadlineAccent}</em>
-            </h1>
+        <section className="hero-section" id="top" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <div className="hero-copy-text">
+              <SplitBlurText
+                as="h1"
+                id="hero-title"
+                text={`${siteProfile.heroHeadlineLine1} ${siteProfile.heroHeadlineLine2} ${siteProfile.heroHeadlineAccent}`}
+                accentWord={siteProfile.heroHeadlineAccent}
+                breakAfterIndex={0}
+                triggerOnScroll={false}
+                delay={0.08}
+                stagger={0.09}
+              />
+              <p className="hero-intro hero-reveal">{siteProfile.heroIntro}</p>
+            </div>
+            <div className="hero-actions hero-reveal">
+              <a
+                className="button button--primary glass-specular magnetic-target"
+                href="#showreel"
+              >
+                <CinemaPlayIcon size={14} className="play-mark" aria-hidden="true" />
+                View reel
+              </a>
+              <a
+                className="button button--quiet glass-specular magnetic-target"
+                href="#work"
+              >
+                Explore selected work{" "}
+                <DownRightDirectionIcon size={15} aria-hidden="true" />
+              </a>
+            </div>
           </div>
-          <p className="hero-intro reveal hero-delay-2">{siteProfile.heroIntro}</p>
-          <div className="hero-actions reveal hero-delay-3">
-            <a className="button button--primary glass-specular magnetic-target" href="#contact">
-              <CinemaPlayIcon size={14} className="play-mark" aria-hidden="true" />
-              Start a conversation
-            </a>
-            <a className="button button--quiet glass-specular magnetic-target" href="#about">
-              About
-              <DownRightDirectionIcon size={15} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="hero-footer-bar reveal hero-delay-4">
-            <a className="hero-scroll-hint" href="#about">
-              Scroll down <DownRightDirectionIcon size={14} aria-hidden="true" />
+
+          <div className="hero-footer-bar hero-reveal">
+            <a className="hero-scroll-hint" href="#work">
+              Scroll to explore <DriftDownIcon size={14} aria-hidden="true" />
             </a>
             <div className="hero-caption">
               <span>{siteProfile.role}</span>
@@ -82,19 +124,88 @@ export default function Home() {
           </div>
         </section>
 
-        {/* About Beat */}
-        <section className="about-section section-shell reveal" id="about" aria-labelledby="about-title">
-          <div className="about-image glass-panel--light">
+        <section
+          className="work-section section-shell"
+          id="work"
+          aria-labelledby="work-title"
+        >
+          <div className="section-heading">
+            <SplitBlurText
+              as="h2"
+              id="work-title"
+              text="Selected work."
+              stagger={0.08}
+            />
+            <AnimatedContent distance={22} blur={4} delay={0.08}>
+              <p className="section-aside">
+                Curated stills and moving frames from a world still taking shape.
+              </p>
+            </AnimatedContent>
+          </div>
+          <WorkGallery items={media.selectedWork} />
+        </section>
+
+        <section
+          className="interlude section-shell"
+          id="quote"
+          aria-label="A thought about making images"
+        >
+          <div className="section-glow section-glow--quote" aria-hidden="true" />
+          <div className="interlude-glass glass-panel glass-panel--strong glass-specular">
+            <blockquote>
+              {quoteWords.map((word, index) => (
+                <span key={`${word}-${index}`} className="quote-word">
+                  {word}{" "}
+                </span>
+              ))}
+            </blockquote>
+          </div>
+          <span className="interlude-ring" aria-hidden="true" />
+        </section>
+
+        <section
+          className="showreel-section section-shell"
+          id="showreel"
+          aria-labelledby="showreel-title"
+        >
+          <div className="section-heading">
+            <SplitBlurText
+              as="h2"
+              id="showreel-title"
+              text="A sense of motion."
+              stagger={0.07}
+            />
+            <AnimatedContent distance={22} blur={4} delay={0.08}>
+              <p className="section-aside">
+                A curated multi-clip reel in atmosphere, movement, and light.
+              </p>
+            </AnimatedContent>
+          </div>
+          <ShowreelPlayer clips={media.showreelClips} />
+        </section>
+
+        <section
+          className="about-section section-shell"
+          id="about"
+          aria-labelledby="about-title"
+        >
+          <div className="section-glow section-glow--about" aria-hidden="true" />
+          <AnimatedContent distance={30} blur={6} className="about-image glass-panel--light">
             <Image
               src={media.portrait}
               alt="Portrait in soft natural light"
               fill
+              unoptimized
               sizes="(max-width: 700px) 92vw, 46vw"
-              priority
             />
             <span className="portrait-caption">Behind the frame</span>
-          </div>
-          <div className="about-copy glass-panel--light glass-specular reveal about-delay-1">
+          </AnimatedContent>
+          <AnimatedContent
+            distance={28}
+            blur={5}
+            delay={0.08}
+            className="about-copy glass-panel--light glass-specular"
+          >
             <h2 id="about-title">
               {siteProfile.aboutHeadingLine1}
               <br />
@@ -107,11 +218,15 @@ export default function Home() {
             <a className="text-link" href="#contact">
               Start a conversation <DirectionArrowIcon size={15} aria-hidden="true" />
             </a>
-          </div>
+          </AnimatedContent>
         </section>
 
-        {/* Contact Beat */}
-        <section className="contact-section reveal" id="contact" aria-labelledby="contact-title">
+        <section
+          className="contact-section"
+          id="contact"
+          aria-labelledby="contact-title"
+        >
+          <div className="section-glow section-glow--contact" aria-hidden="true" />
           <ContactCard
             headingLine1={siteProfile.contactHeadingLine1}
             headingLine2={siteProfile.contactHeadingLine2}
@@ -131,8 +246,15 @@ export default function Home() {
           Back to top <DirectionArrowIcon size={14} aria-hidden="true" />
         </a>
         <p className="image-credit">
-          Temporary showcase media via
-          <a href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a>
+          Temporary open-source showcase media via{" "}
+          <a href="https://unsplash.com" target="_blank" rel="noreferrer">
+            Unsplash
+          </a>{" "}
+          and{" "}
+          <a href="https://www.pexels.com" target="_blank" rel="noreferrer">
+            Pexels
+          </a>
+          .
         </p>
       </footer>
 

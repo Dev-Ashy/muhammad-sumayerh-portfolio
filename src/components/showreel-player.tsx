@@ -65,7 +65,22 @@ export function ShowreelPlayer({ clips }: ShowreelPlayerProps) {
           playsInline
           preload="metadata"
           aria-label={`Showreel: ${activeClip.title}`}
-          onPlay={() => setHasStarted(true)}
+          onPlay={() => {
+            setHasStarted(true);
+            window.dispatchEvent(
+              new CustomEvent("portfolio:showreel-playing", { detail: { playing: true } }),
+            );
+          }}
+          onPause={() => {
+            window.dispatchEvent(
+              new CustomEvent("portfolio:showreel-playing", { detail: { playing: false } }),
+            );
+          }}
+          onEnded={() => {
+            window.dispatchEvent(
+              new CustomEvent("portfolio:showreel-playing", { detail: { playing: false } }),
+            );
+          }}
         />
 
         {!hasStarted && (
