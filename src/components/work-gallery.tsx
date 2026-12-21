@@ -3,31 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { WorkItem } from "@/data/media";
-import {
-  ChevronDirectionIcon,
-  CinemaPlayIcon,
-  CloseFrameIcon,
-  DirectionArrowIcon,
-} from "@/components/cinema-icons";
 
 interface WorkGalleryProps {
   items: readonly WorkItem[];
 }
 
 type MediumFilter = "all" | "photography" | "film";
-
-interface OriginDelta {
-  dx: number;
-  dy: number;
-  scaleX: number;
-  scaleY: number;
-}
-
-const FILTER_OPTIONS: ReadonlyArray<{ id: MediumFilter; label: string }> = [
-  { id: "all", label: "All work" },
-  { id: "photography", label: "Photography" },
-  { id: "film", label: "Film" },
-];
 
 export function WorkGallery({ items }: WorkGalleryProps) {
   const [filter, setFilter] = useState<MediumFilter>("all");
@@ -36,40 +17,32 @@ export function WorkGallery({ items }: WorkGalleryProps) {
   const viewableItems = items.filter((item) => item.action === "View");
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [originDelta, setOriginDelta] = useState<OriginDelta | null>(null);
-
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const activeItem = activeIndex !== null ? viewableItems[activeIndex] : null;
 
+  const counts = {
+    all: items.length,
+    photography: items.filter((i) => i.medium === "photography").length,
+    film: items.filter((i) => i.medium === "film").length,
+  };
+
   useEffect(() => {
-    if (activeIndex === null) {
-      setIsVisible(false);
-      return;
-    }
+    if (activeIndex === null) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
-    const rafId = window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
-    });
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setActiveIndex(null);
       } else if (event.key === "ArrowRight") {
-        setOriginDelta(null);
         setActiveIndex((current) =>
           current === null ? null : (current + 1) % viewableItems.length,
         );
       } else if (event.key === "ArrowLeft") {
-        setOriginDelta(null);
         setActiveIndex((current) =>
           current === null
             ? null
@@ -80,7 +53,6 @@ export function WorkGallery({ items }: WorkGalleryProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.cancelAnimationFrame(rafId);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       lastTriggerRef.current?.focus();
@@ -90,23 +62,11 @@ export function WorkGallery({ items }: WorkGalleryProps) {
   const openLightbox = (item: WorkItem, trigger: HTMLButtonElement) => {
     const idx = viewableItems.findIndex((entry) => entry.title === item.title);
     if (idx === -1) return;
-
     lastTriggerRef.current = trigger;
-    const rect = trigger.getBoundingClientRect();
-    const targetW = Math.min(1080, window.innerWidth * 0.92);
-    const targetH = Math.min(780, window.innerHeight * 0.86);
-    const dx = rect.left + rect.width / 2 - window.innerWidth / 2;
-    const dy = rect.top + rect.height / 2 - window.innerHeight / 2;
-    const scaleX = Math.max(0.28, Math.min(0.92, rect.width / targetW));
-    const scaleY = Math.max(0.28, Math.min(0.92, rect.height / targetH));
-
-    setOriginDelta({ dx, dy, scaleX, scaleY });
-    setIsVisible(false);
     setActiveIndex(idx);
   };
 
   const stepLightbox = (direction: 1 | -1) => {
-    setOriginDelta(null);
     setActiveIndex((current) =>
       current === null
         ? null
@@ -121,91 +81,76 @@ export function WorkGallery({ items }: WorkGalleryProps) {
     );
   };
 
-  const lightboxPanelStyle =
-    !isVisible && originDelta
-      ? {
-          transform: `translate3d(${originDelta.dx}px, ${originDelta.dy}px, 0) scale(${originDelta.scaleX}, ${originDelta.scaleY})`,
-          opacity: 0.25,
-          filter: "blur(10px)",
-        }
-      : undefined;
-
   return (
     <>
-      <div
-        className="segmented-glass glass-panel"
-        role="tablist"
-        aria-label="Filter selected work"
-      >
-        {FILTER_OPTIONS.map((option) => {
-          const isSelected = filter === option.id;
+      <div className="archive-tabs" role="tablist" aria-label="Filter archive by medium">
+        {(
+          [
+            { id: "all", label: "All Works", count: counts.all },
+            { id: "photography", label: "Photography", count: counts.photography },
+            { id: "film", label: "Moving Image", count: counts.film },
+          ] as const
+        ).map((tab) => {
+          const isSelected = filter === tab.id;
           return (
             <button
-              key={option.id}
+              key={tab.id}
               type="button"
               role="tab"
               aria-selected={isSelected}
-              data-cursor-light={isSelected ? "true" : undefined}
-              className={`segmented-glass-btn${isSelected ? " is-selected" : ""}`}
-              onClick={() => setFilter(option.id)}
+              className={`archive-tab${isSelected ? " is-selected" : ""}`}
+              onClick={() => setFilter(tab.id)}
             >
-              {option.label}
+              <span>{tab.label}</span>
+              <span className="archive-tab-count">0{tab.count}</span>
             </button>
           );
         })}
       </div>
 
-      <div className={`work-grid${filter !== "all" ? " work-grid--filtered" : ""}`}>
-        {filteredItems.map((item, idx) => {
+      <div className={`monograph-grid${filter !== "all" ? " monograph-grid--filtered" : ""}`}>
+        {filteredItems.map((item) => {
           const isFilm = item.action === "Play";
-          const content = (
+          const spanClass = filter === "all" ? `plate--${item.span}` : "plate--filtered";
+
+          const figure = (
             <>
-              <div className="work-image-wrap">
+              <div className="plate-media shutter-reveal">
                 <Image
-                  className="work-image"
+                  className="plate-image parallax-media"
                   src={item.image}
                   alt={item.alt}
                   fill
                   unoptimized
-                  sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 42vw"
+                  sizes="(max-width: 767px) 100vw, (max-width: 1100px) 55vw, 48vw"
                 />
-                <span className="work-image-shade" aria-hidden="true" />
-                {isFilm && (
-                  <span className="work-pill">
-                    <CinemaPlayIcon size={12} aria-hidden="true" />
-                    Film
-                  </span>
-                )}
               </div>
-              <div className="work-meta">
-                <div>
+              <div className="plate-caption">
+                <div className="plate-caption-left">
+                  <span className="plate-number">{item.plate}</span>
                   <h3>{item.title}</h3>
-                  <p>{item.category}</p>
                 </div>
-                <span className="work-meta-icon" aria-hidden="true">
-                  {isFilm ? (
-                    <CinemaPlayIcon size={14} />
-                  ) : (
-                    <DirectionArrowIcon size={16} />
-                  )}
-                </span>
+                <div className="plate-caption-right">
+                  <span className="plate-meta">
+                    {item.category} · {item.year}
+                  </span>
+                  <span className="plate-action" aria-hidden="true">
+                    {isFilm ? "Watch" : "View"} ↗
+                  </span>
+                </div>
               </div>
             </>
           );
-
-          const layoutClass = filter === "all" ? item.layout : "work-card--filtered";
 
           if (isFilm) {
             return (
               <a
                 key={item.title}
-                className={`work-card glass-panel--light ${layoutClass}`}
-                data-cursor="Play"
-                data-depth-slot={idx}
+                className={`plate-card ${spanClass}`}
                 href="#showreel"
                 onClick={() => selectShowreelClip(item.showreelClipId)}
               >
-                {content}
+                {figure}
               </a>
             );
           }
@@ -214,13 +159,11 @@ export function WorkGallery({ items }: WorkGalleryProps) {
             <button
               key={item.title}
               type="button"
-              className={`work-card glass-panel--light ${layoutClass}`}
-              data-cursor="View"
-              data-depth-slot={idx}
-              aria-label={`View ${item.title} (${item.category})`}
+              className={`plate-card ${spanClass}`}
+              aria-label={`Inspect plate ${item.plate}: ${item.title}`}
               onClick={(event) => openLightbox(item, event.currentTarget)}
             >
-              {content}
+              {figure}
             </button>
           );
         })}
@@ -228,78 +171,70 @@ export function WorkGallery({ items }: WorkGalleryProps) {
 
       {activeItem && activeIndex !== null && (
         <div
-          className={`lightbox-backdrop${isVisible ? " is-open" : ""}`}
+          className="archival-lightbox"
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
-          data-cursor-native="true"
           data-lenis-prevent
           onClick={(event) => {
             if (event.target === event.currentTarget) setActiveIndex(null);
           }}
         >
-          <div
-            className={`lightbox-panel glass-panel glass-panel--strong${isVisible ? " is-open" : ""}`}
-            style={lightboxPanelStyle}
-          >
-            <div className="lightbox-header">
-              <div>
-                <h3 id="lightbox-title">{activeItem.title}</h3>
-                <p>{activeItem.category}</p>
-              </div>
-              <div className="lightbox-controls">
-                <span className="lightbox-counter" aria-live="polite">
-                  {activeIndex + 1} / {viewableItems.length}
+          <div className="archival-lightbox-inner">
+            <div className="archival-lightbox-bar">
+              <div className="archival-lightbox-id">
+                <span className="mono-label">
+                  Plate {activeItem.plate} · 0{activeIndex + 1} / 0{viewableItems.length}
                 </span>
+                <h3 id="lightbox-title">{activeItem.title}</h3>
+              </div>
+              <div className="archival-lightbox-controls">
                 <button
                   type="button"
-                  className="lightbox-icon-btn"
-                  aria-label="Previous frame"
+                  className="lightbox-text-btn"
                   onClick={() => stepLightbox(-1)}
                 >
-                  <ChevronDirectionIcon direction="left" size={18} aria-hidden="true" />
+                  Prev
                 </button>
                 <button
                   type="button"
-                  className="lightbox-icon-btn"
-                  aria-label="Next frame"
+                  className="lightbox-text-btn"
                   onClick={() => stepLightbox(1)}
                 >
-                  <ChevronDirectionIcon direction="right" size={18} aria-hidden="true" />
+                  Next
                 </button>
                 <button
                   ref={closeButtonRef}
                   type="button"
-                  className="lightbox-icon-btn"
-                  aria-label="Close lightbox"
+                  className="lightbox-text-btn lightbox-text-btn--close"
                   onClick={() => setActiveIndex(null)}
                 >
-                  <CloseFrameIcon size={18} aria-hidden="true" />
+                  Close ✕
                 </button>
               </div>
             </div>
 
-            <div className="lightbox-stage">
+            <div className="archival-lightbox-stage">
               <Image
                 src={activeItem.image}
                 alt={activeItem.alt}
                 fill
                 unoptimized
-                className="lightbox-image"
-                sizes="92vw"
+                className="archival-lightbox-img"
+                sizes="94vw"
                 priority
               />
             </div>
 
-            <div className="lightbox-footer">
+            <div className="archival-lightbox-foot">
               <p>{activeItem.alt}</p>
               <a
-                className="lightbox-source-link"
                 href={activeItem.image}
                 target="_blank"
                 rel="noreferrer"
+                className="editorial-link editorial-link--light"
               >
-                Open full frame <DirectionArrowIcon size={14} aria-hidden="true" />
+                Open original file ↗
               </a>
             </div>
           </div>

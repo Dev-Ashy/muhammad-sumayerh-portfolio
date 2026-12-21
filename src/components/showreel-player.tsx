@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ShowreelClip } from "@/data/media";
-import { CinemaPlayIcon } from "@/components/cinema-icons";
 
 interface ShowreelPlayerProps {
   clips: readonly ShowreelClip[];
@@ -44,73 +43,52 @@ export function ShowreelPlayer({ clips }: ShowreelPlayerProps) {
     if (!video) return;
     setHasStarted(true);
     void video.play().catch(() => {
-      // Native controls remain visible if playback is blocked.
+      // Native controls remain accessible if browser blocks autoplay.
     });
   };
 
   return (
-    <div className="showreel-shell">
-      <div
-        className={`showreel-frame glass-panel${hasStarted ? " is-playing" : ""}`}
-        data-cursor={hasStarted ? undefined : "Play"}
-        data-cursor-native={hasStarted ? "true" : undefined}
-      >
+    <div className="screening-room">
+      <div className="screening-stage cinema-scale">
         <video
           key={activeClip.id}
           ref={videoRef}
-          className="showreel-video"
+          className="screening-video"
           src={activeClip.src}
           poster={activeClip.poster}
           controls={hasStarted}
           playsInline
           preload="metadata"
           aria-label={`Showreel: ${activeClip.title}`}
-          onPlay={() => {
-            setHasStarted(true);
-            window.dispatchEvent(
-              new CustomEvent("portfolio:showreel-playing", { detail: { playing: true } }),
-            );
-          }}
-          onPause={() => {
-            window.dispatchEvent(
-              new CustomEvent("portfolio:showreel-playing", { detail: { playing: false } }),
-            );
-          }}
-          onEnded={() => {
-            window.dispatchEvent(
-              new CustomEvent("portfolio:showreel-playing", { detail: { playing: false } }),
-            );
-          }}
+          onPlay={() => setHasStarted(true)}
         />
 
         {!hasStarted && (
           <button
             type="button"
-            className="showreel-overlay"
+            className="screening-poster-trigger"
             onClick={handleStart}
             aria-label={`Play ${activeClip.title}`}
           >
-            <span className="showreel-play-btn magnetic-target" aria-hidden="true">
-              <CinemaPlayIcon size={26} />
+            <span className="screening-play-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.5v13l11-6.5-11-6.5z" />
+              </svg>
             </span>
-            <span className="showreel-play-caption">
-              Play · {activeClip.title}
+            <span className="screening-play-label">
+              Play Reel — {activeClip.title} ({activeClip.duration})
             </span>
           </button>
         )}
-
-        <span className="showreel-label" aria-hidden={hasStarted ? "true" : undefined}>
-          {activeClip.title} · {activeClip.year} · {activeClip.duration}
-        </span>
       </div>
 
       {clips.length > 1 && (
         <div
-          className="reel-switcher"
+          className="reel-index"
           role="tablist"
-          aria-label="Choose showreel chapter"
+          aria-label="Select moving image reel"
         >
-          {clips.map((clip, index) => {
+          {clips.map((clip) => {
             const isSelected = clip.id === activeClip.id;
             return (
               <button
@@ -118,12 +96,14 @@ export function ShowreelPlayer({ clips }: ShowreelPlayerProps) {
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                className={`reel-switcher-item glass-panel--light${isSelected ? " is-selected" : ""}`}
+                className={`reel-index-row${isSelected ? " is-selected" : ""}`}
                 onClick={() => handleSelectClip(clip.id)}
               >
-                <span className="reel-switcher-index">0{index + 1}</span>
-                <span className="reel-switcher-title">{clip.title}</span>
-                <span className="reel-switcher-meta">{clip.duration}</span>
+                <span className="reel-col-index">{clip.index}</span>
+                <span className="reel-col-title">{clip.title}</span>
+                <span className="reel-col-cat">{clip.category}</span>
+                <span className="reel-col-year">{clip.year}</span>
+                <span className="reel-col-dur">{clip.duration}</span>
               </button>
             );
           })}

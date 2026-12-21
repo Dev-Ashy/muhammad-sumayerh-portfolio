@@ -1,66 +1,38 @@
 import Image from "next/image";
 import { media, siteProfile } from "@/data/media";
 import { SiteExperience } from "@/components/site-experience";
-import { AmbientReel } from "@/components/ambient-reel";
 import { WorkGallery } from "@/components/work-gallery";
 import { ShowreelPlayer } from "@/components/showreel-player";
 import { ContactCard } from "@/components/contact-card";
-import { SplitBlurText } from "@/components/react-bits/split-blur-text";
-import { AnimatedContent } from "@/components/react-bits/animated-content";
-import {
-  ApertureIcon,
-  CinemaPlayIcon,
-  DirectionArrowIcon,
-  DownRightDirectionIcon,
-  DriftDownIcon,
-  FilmStripIcon,
-  LightRayIcon,
-  ViewfinderIcon,
-} from "@/components/cinema-icons";
 
 function Navigation() {
   return (
-    <header className="site-header glass-panel glass-panel--strong glass-specular">
-      <a className="wordmark" href="#top" aria-label={`${siteProfile.name}, home`}>
-        {siteProfile.monogram}
-        <span>.</span>
-      </a>
-      <nav className="glass-nav" aria-label="Main navigation">
-        <a href="#top">Home</a>
-        <a href="#work">Selected work</a>
-        <a href="#showreel">Motion</a>
-        <a href="#about">About</a>
-        <a className="nav-contact magnetic-target" href="#contact">
-          Get in touch <DirectionArrowIcon size={14} aria-hidden="true" />
+    <header className="site-header">
+      <div className="site-header-inner">
+        <a className="brand-name" href="#top">
+          {siteProfile.name}
         </a>
-      </nav>
+        <nav className="primary-nav" aria-label="Main navigation">
+          <a href="#top">Index</a>
+          <a href="#work">Archive</a>
+          <a href="#showreel">Motion</a>
+          <a href="#about">Practice</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <span className="header-status">{siteProfile.availability}</span>
+      </div>
     </header>
   );
 }
 
-function BottomNavigation() {
+function MobileNavigation() {
   return (
-    <nav className="bottom-nav" aria-label="Quick navigation">
-      <a href="#top">
-        <ApertureIcon size={17} aria-hidden="true" />
-        <span>Home</span>
-      </a>
-      <a href="#work">
-        <ViewfinderIcon size={17} aria-hidden="true" />
-        <span>Work</span>
-      </a>
-      <a href="#showreel">
-        <FilmStripIcon size={17} aria-hidden="true" />
-        <span>Motion</span>
-      </a>
-      <a href="#about">
-        <LightRayIcon size={17} aria-hidden="true" />
-        <span>About</span>
-      </a>
-      <a href="#contact">
-        <DirectionArrowIcon size={17} aria-hidden="true" />
-        <span>Contact</span>
-      </a>
+    <nav className="mobile-bar" aria-label="Quick navigation">
+      <a href="#top">Index</a>
+      <a href="#work">Archive</a>
+      <a href="#showreel">Motion</a>
+      <a href="#about">Practice</a>
+      <a href="#contact">Contact</a>
     </nav>
   );
 }
@@ -74,84 +46,71 @@ export default function Home() {
         Skip to content
       </a>
 
-      <AmbientReel videos={media.backgroundVideos} />
-
       <Navigation />
 
       <main id="main">
-        <section className="hero-section" id="top" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <div className="hero-copy-text">
-              <SplitBlurText
-                as="h1"
-                id="hero-title"
-                text={`${siteProfile.heroHeadlineLine1} ${siteProfile.heroHeadlineLine2} ${siteProfile.heroHeadlineAccent}`}
-                accentWord={siteProfile.heroHeadlineAccent}
-                breakAfterIndex={0}
-                triggerOnScroll={false}
-                delay={0.08}
-                stagger={0.09}
-              />
-              <p className="hero-intro hero-reveal">{siteProfile.heroIntro}</p>
-            </div>
-            <div className="hero-actions hero-reveal">
-              <a
-                className="button button--primary glass-specular magnetic-target"
-                href="#showreel"
-              >
-                <CinemaPlayIcon size={14} className="play-mark" aria-hidden="true" />
-                View reel
+        <section className="hero-spread" id="top" aria-labelledby="hero-title">
+          <div className="hero-text-col">
+            <p className="hero-discipline hero-enter">{siteProfile.role}</p>
+            <h1 className="hero-enter" id="hero-title">
+              {siteProfile.heroHeadlineLine1}
+              <br />
+              <em>{siteProfile.heroHeadlineAccent}</em>
+            </h1>
+            <p className="hero-summary hero-enter">{siteProfile.heroIntro}</p>
+            <div className="hero-links hero-enter">
+              <a className="editorial-btn" href="#showreel">
+                Watch Showreel →
               </a>
-              <a
-                className="button button--quiet glass-specular magnetic-target"
-                href="#work"
-              >
-                Explore selected work{" "}
-                <DownRightDirectionIcon size={15} aria-hidden="true" />
+              <a className="editorial-link" href="#work">
+                Selected Archive ↓
               </a>
             </div>
           </div>
 
-          <div className="hero-footer-bar hero-reveal">
-            <a className="hero-scroll-hint" href="#work">
-              Scroll to explore <DriftDownIcon size={14} aria-hidden="true" />
-            </a>
-            <div className="hero-caption">
-              <span>{siteProfile.role}</span>
-              <span className="hero-caption-sep" aria-hidden="true" />
-              <span>{siteProfile.location}</span>
+          <figure className="hero-plate-col">
+            <div className="hero-plate-frame shutter-reveal">
+              <Image
+                src={media.heroImage}
+                alt={media.heroImageAlt}
+                fill
+                unoptimized
+                priority
+                className="hero-plate-image parallax-media"
+                sizes="(max-width: 900px) 100vw, 56vw"
+              />
             </div>
-          </div>
+            <figcaption className="hero-plate-caption">
+              <span>{siteProfile.heroFigureCaption}</span>
+              <span>35mm · Natural Light</span>
+            </figcaption>
+          </figure>
         </section>
 
         <section
-          className="work-section section-shell"
+          className="monograph-section"
           id="work"
           aria-labelledby="work-title"
         >
-          <div className="section-heading">
-            <SplitBlurText
-              as="h2"
-              id="work-title"
-              text="Selected work."
-              stagger={0.08}
-            />
-            <AnimatedContent distance={22} blur={4} delay={0.08}>
-              <p className="section-aside">
-                Curated stills and moving frames from a world still taking shape.
-              </p>
-            </AnimatedContent>
+          <div className="section-header-bar">
+            <div>
+              <span className="section-index">01 / Archive</span>
+              <h2 id="work-title">Selected Work</h2>
+            </div>
+            <p className="section-note">
+              A curated monograph of editorial stills, portraits, and short moving-image studies.
+            </p>
           </div>
           <WorkGallery items={media.selectedWork} />
         </section>
 
         <section
-          className="interlude section-shell"
+          className="quote-band"
           id="quote"
-          aria-label="A thought about making images"
+          aria-label="Editorial statement"
         >
-          <div className="section-glow section-glow--quote" aria-hidden="true" />
-          <div className="interlude-glass glass-panel glass-panel--strong glass-specular">
+          <div className="quote-band-inner">
+            <span className="section-index">On Noticing</span>
             <blockquote>
               {quoteWords.map((word, index) => (
                 <span key={`${word}-${index}`} className="quote-word">
@@ -160,105 +119,105 @@ export default function Home() {
               ))}
             </blockquote>
           </div>
-          <span className="interlude-ring" aria-hidden="true" />
         </section>
 
         <section
-          className="showreel-section section-shell"
+          className="monograph-section"
           id="showreel"
           aria-labelledby="showreel-title"
         >
-          <div className="section-heading">
-            <SplitBlurText
-              as="h2"
-              id="showreel-title"
-              text="A sense of motion."
-              stagger={0.07}
-            />
-            <AnimatedContent distance={22} blur={4} delay={0.08}>
-              <p className="section-aside">
-                A curated multi-clip reel in atmosphere, movement, and light.
-              </p>
-            </AnimatedContent>
+          <div className="section-header-bar">
+            <div>
+              <span className="section-index">02 / Screening Room</span>
+              <h2 id="showreel-title">Moving Images</h2>
+            </div>
+            <p className="section-note">
+              Selected commercial reels, behind-the-scenes studies, and short films.
+            </p>
           </div>
           <ShowreelPlayer clips={media.showreelClips} />
         </section>
 
         <section
-          className="about-section section-shell"
+          className="monograph-section about-spread"
           id="about"
           aria-labelledby="about-title"
         >
-          <div className="section-glow section-glow--about" aria-hidden="true" />
-          <AnimatedContent distance={30} blur={6} className="about-image glass-panel--light">
-            <Image
-              src={media.portrait}
-              alt="Portrait in soft natural light"
-              fill
-              unoptimized
-              sizes="(max-width: 700px) 92vw, 46vw"
-            />
-            <span className="portrait-caption">Behind the frame</span>
-          </AnimatedContent>
-          <AnimatedContent
-            distance={28}
-            blur={5}
-            delay={0.08}
-            className="about-copy glass-panel--light glass-specular"
-          >
-            <h2 id="about-title">
-              {siteProfile.aboutHeadingLine1}
-              <br />
-              {siteProfile.aboutHeadingLine2}
-              <span className="accent-dot">.</span>
-            </h2>
-            {siteProfile.aboutParagraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <a className="text-link" href="#contact">
-              Start a conversation <DirectionArrowIcon size={15} aria-hidden="true" />
-            </a>
-          </AnimatedContent>
+          <figure className="about-portrait-col">
+            <div className="about-portrait-frame shutter-reveal">
+              <Image
+                src={media.portrait}
+                alt={media.portraitAlt}
+                fill
+                unoptimized
+                className="about-portrait-img parallax-media"
+                sizes="(max-width: 900px) 100vw, 44vw"
+              />
+            </div>
+            <figcaption className="hero-plate-caption">
+              <span>Studio Portrait</span>
+              <span>Natural Light</span>
+            </figcaption>
+          </figure>
+
+          <div className="about-text-col">
+            <span className="section-index">03 / Practice</span>
+            <h2 id="about-title">{siteProfile.aboutHeading}</h2>
+            <div className="about-prose">
+              {siteProfile.aboutParagraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="disciplines-list" aria-label="Disciplines">
+              {siteProfile.disciplines.map((item) => (
+                <div key={item.label} className="discipline-row">
+                  <span className="discipline-num">{item.label}</span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.note}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section
-          className="contact-section"
+          className="monograph-section contact-section"
           id="contact"
           aria-labelledby="contact-title"
         >
-          <div className="section-glow section-glow--contact" aria-hidden="true" />
           <ContactCard
-            headingLine1={siteProfile.contactHeadingLine1}
-            headingLine2={siteProfile.contactHeadingLine2}
-            headingAccent={siteProfile.contactHeadingAccent}
+            heading={siteProfile.contactHeading}
             intro={siteProfile.contactIntro}
           />
         </section>
       </main>
 
       <footer className="site-footer">
-        <a className="wordmark" href="#top" aria-label="Back to top">
-          {siteProfile.monogram}
-          <span>.</span>
-        </a>
-        <p>Photography and films by {siteProfile.name}</p>
-        <a className="footer-top" href="#top">
-          Back to top <DirectionArrowIcon size={14} aria-hidden="true" />
-        </a>
-        <p className="image-credit">
-          Temporary open-source showcase media via{" "}
-          <a href="https://unsplash.com" target="_blank" rel="noreferrer">
-            Unsplash
-          </a>{" "}
-          and{" "}
-          <a href="https://www.pexels.com" target="_blank" rel="noreferrer">
-            Pexels
+        <div className="site-footer-inner">
+          <div>
+            <p className="footer-brand">{siteProfile.name}</p>
+            <p className="footer-credit">
+              Temporary open-source showcase photography &amp; film via{" "}
+              <a href="https://unsplash.com" target="_blank" rel="noreferrer">
+                Unsplash
+              </a>{" "}
+              and{" "}
+              <a href="https://www.pexels.com" target="_blank" rel="noreferrer">
+                Pexels
+              </a>
+              .
+            </p>
+          </div>
+          <a className="editorial-link" href="#top">
+            Back to top ↑
           </a>
-          .
-        </p>
+        </div>
       </footer>
 
-      <BottomNavigation />
+      <MobileNavigation />
     </SiteExperience>
   );
 }

@@ -1,22 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CloseFrameIcon, DirectionArrowIcon } from "@/components/cinema-icons";
 
 interface ContactCardProps {
-  headingLine1: string;
-  headingLine2: string;
-  headingAccent: string;
+  heading: string;
   intro: string;
 }
 
-export function ContactCard({
-  headingLine1,
-  headingLine2,
-  headingAccent,
-  intro,
-}: ContactCardProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function ContactCard({ heading, intro }: ContactCardProps) {
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,99 +23,80 @@ export function ContactCard({
     setName("");
     setEmail("");
     setProject("");
-    setIsOpen(false);
   };
 
   return (
-    <div className="contact-inner glass-panel glass-panel--strong glass-specular">
-      <h2 id="contact-title">
-        {headingLine1}
-        <br />
-        {headingLine2} <em>{headingAccent}</em>
-      </h2>
-      <p className="contact-intro">{intro}</p>
-
-      {!isOpen && !submitted && (
-        <div className="contact-actions">
-          <button
-            type="button"
-            className="button button--primary glass-specular magnetic-target"
-            onClick={() => setIsOpen(true)}
-          >
-            Start a conversation <DirectionArrowIcon size={16} aria-hidden="true" />
-          </button>
+    <div className="contact-spread">
+      <div className="contact-lead">
+        <span className="section-index">04 / Commissions</span>
+        <h2 id="contact-title">{heading}</h2>
+        <p className="contact-intro">{intro}</p>
+        <div className="contact-details">
+          <div>
+            <span className="detail-label">Representation</span>
+            <span className="detail-value">Direct Studio Inquiries</span>
+          </div>
+          <div>
+            <span className="detail-label">Availability</span>
+            <span className="detail-value">Q1 / Q2 Commissions Open</span>
+          </div>
         </div>
-      )}
+      </div>
 
-      {isOpen && !submitted && (
-        <form
-          className="contact-form"
-          onSubmit={handleSubmit}
-          data-cursor-native="true"
-        >
-          <div className="contact-form-row">
-            <label className="contact-field">
-              <span>Your name</span>
-              <input
-                type="text"
+      <div className="contact-sheet">
+        {!submitted ? (
+          <form className="stationery-form" onSubmit={handleSubmit}>
+            <div className="stationery-row">
+              <label className="stationery-field">
+                <span>Name</span>
+                <input
+                  type="text"
+                  required
+                  placeholder="Your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <label className="stationery-field">
+                <span>Email</span>
+                <input
+                  type="email"
+                  required
+                  placeholder="name@studio.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+            </div>
+            <label className="stationery-field">
+              <span>Project Brief</span>
+              <textarea
+                rows={4}
                 required
-                placeholder="Alex Rivera"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                placeholder="Share shoot dates, location, or creative direction..."
+                value={project}
+                onChange={(e) => setProject(e.target.value)}
               />
             </label>
-            <label className="contact-field">
-              <span>Email</span>
-              <input
-                type="email"
-                required
-                placeholder="alex@studio.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-          </div>
-          <label className="contact-field">
-            <span>Tell me about the project</span>
-            <textarea
-              rows={3}
-              required
-              placeholder="Editorial shoot, short film, campaign date, or mood..."
-              value={project}
-              onChange={(e) => setProject(e.target.value)}
-            />
-          </label>
-          <div className="contact-form-actions">
-            <button type="submit" className="button button--primary">
-              Send inquiry <DirectionArrowIcon size={15} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="button button--quiet"
-              onClick={() => setIsOpen(false)}
-            >
-              <CloseFrameIcon size={14} aria-hidden="true" />
-              Cancel
+            <div className="stationery-submit">
+              <button type="submit" className="editorial-btn">
+                Send Inquiry →
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="stationery-confirmed" role="status" aria-live="polite">
+            <span className="section-index">Received</span>
+            <p>
+              Thank you{name ? `, ${name}` : ""}. Your inquiry has been noted — connect a
+              studio email or form endpoint before launch to route submissions directly.
+            </p>
+            <button type="button" className="editorial-link" onClick={resetForm}>
+              Compose another note →
             </button>
           </div>
-        </form>
-      )}
-
-      {submitted && (
-        <div className="contact-confirmation" role="status" aria-live="polite">
-          <p>
-            Thank you{name ? `, ${name}` : ""}. Your note has been captured — connect
-            a form endpoint or studio email before launch to receive messages directly.
-          </p>
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={resetForm}
-          >
-            Send another note
-          </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
